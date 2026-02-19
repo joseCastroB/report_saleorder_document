@@ -1,0 +1,265 @@
+<t t-name="sale.report_saleorder_document">
+    <t t-call="web.basic_layout">
+        <t t-set="doc" t-value="doc.with_context(lang=doc.partner_id.lang)"/>
+        
+        <style>
+            /* --- AJUSTE DE CABECERA --- */
+            .cabecera-top {
+                margin-top: -15px; 
+                margin-bottom: 20px;
+                padding-bottom: 10px;
+            }
+
+            .page { 
+                padding-left: 20px !important;
+                padding-right: 20px !important;
+            }
+
+            /* COLORES */
+            .naranja-bg { background-color: #FA9A34; color: white; }
+            .naranja-text { color: #FA9A34; }
+            .borde-redondo { border: 1px solid #ccc; border-radius: 15px; padding: 10px; }
+            
+            /* --- NUEVO ESTILO PARA LA CAJA DE INFORMACIÓN (MARRÓN Y BEIGE) --- */
+            .caja-marron-beige {
+                border: 2px solid #8B4513; /* Borde marrón fuerte */
+                background-color: #FFF8DC; /* Fondo beige claro */
+                border-radius: 15px;       /* Esquinas redondeadas */
+            }
+
+            /* --- ESTILO TABLA DE PRODUCTOS (Tipo Cuadro con Bordes Negros) --- */
+            .tabla-opermaq {
+                width: 100%;
+                border-collapse: separate;
+                border-spacing: 0;
+                border: 1px solid black; /* Borde exterior del cuadro */
+                border-radius: 10px;     /* Esquinas redondeadas */
+                overflow: hidden;
+                margin-top: 20px;
+            }
+
+            /* Cabecera de la tabla */
+            .tabla-opermaq th {
+                background-color: #FA9A34;
+                color: white;
+                padding: 12px; /* Aumentado tamaño de casilla */
+                text-transform: uppercase;
+                font-weight: bold;
+                font-size: 11px;
+                border-right: 1px solid white; /* Separador blanco entre columnas del header */
+                border-bottom: 1px solid black; /* Línea negra debajo del header */
+            }
+            .tabla-opermaq th:last-child { border-right: none; }
+
+            /* Cuerpo de la tabla */
+            .tabla-opermaq td {
+                padding: 12px; /* Aumentado tamaño de casilla */
+                border-right: 1px solid black; /* Líneas verticales negras */
+                border-bottom: 1px solid black; /* Líneas horizontales negras */
+                color: #000;
+                font-size: 12px;
+            }
+            .tabla-opermaq td:last-child { border-right: none; }
+            /* Quitar borde inferior a la última fila para que no sea doble con el borde del cuadro */
+            .tabla-opermaq tbody tr:last-child td { border-bottom: none; }
+
+
+            /* --- ESTILO TABLA DE TOTALES (Manual) --- */
+            .tabla-totales {
+                width: 100%;
+                border-collapse: separate;
+                border-spacing: 0;
+                border: 1px solid black;
+                border-radius: 10px;
+                overflow: hidden;
+                font-size: 12px;
+            }
+            .tabla-totales td {
+                padding: 8px 12px;
+                border-bottom: 1px solid black;
+                border-right: 1px solid black;
+            }
+            .tabla-totales td:last-child { border-right: none; }
+            
+            /* Fila del Total Final (Naranja) */
+            .tabla-totales tr:last-child td {
+                border-bottom: none;
+                background-color: #FA9A34;
+                color: white;
+                font-weight: bold;
+            }
+        </style>
+
+        <div class="page" style="font-family: Arial, sans-serif;">
+            <div class="oe_structure"/>
+
+            <div class="row cabecera-top"> 
+                <div class="col-6">
+                    <img t-if="doc.company_id.logo" t-att-src="image_data_uri(doc.company_id.logo)" style="max-height: 110px; width: auto;" alt="Logo"/>
+                    
+                    <div class="mt-2 naranja-text" style="font-size: 15px; line-height: 1.3; width: 100%;">
+                        Equipos logísticos de calidad: venta, alquiler y mantenimiento a tu medida, soluciones completas en logística, con el respaldo de calidad y confianza.
+                    </div>
+                    
+                </div>
+                
+                <div class="col-6 text-end align-self-center">
+                    
+                    <div style="font-size: 15px; line-height: 1.4;">
+                        <div>OPERMAQ LOGIST SAC.</div>
+                        <div t-if="doc.company_id.vat" class="fw-bold">RUC: <span t-field="doc.company_id.vat"/></div>
+                        <div t-if="doc.company_id.phone">Celular: <span t-field="doc.company_id.phone"/></div>
+                        <div t-if="doc.company_id.email">Email: <span t-field="doc.company_id.email"/></div>
+                        <div t-if="doc.company_id.website"><span t-field="doc.company_id.website"/></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-2 mb-4"> 
+                
+                <div class="col-6 align-self-center">
+                    <div class="text-dark" style="font-size: 15px; line-height: 1.4;">
+                        <strong t-field="doc.partner_id.name"/><br/>
+                        
+                        <span t-if="doc.partner_id.street" t-field="doc.partner_id.street"/><br/>
+                        
+                        <span t-if="doc.partner_id.street2" t-field="doc.partner_id.street2"/><br/>
+                        
+                        <span t-if="doc.partner_id.city or doc.partner_id.state_id">
+                            <span t-if="doc.partner_id.city" t-field="doc.partner_id.city"/>
+                            <span t-if="doc.partner_id.city and doc.partner_id.state_id">, </span>
+                            <span t-if="doc.partner_id.state_id" t-field="doc.partner_id.state_id.name"/><br/>
+                        </span>
+
+                        <span t-if="doc.partner_id.country_id" t-field="doc.partner_id.country_id.name"/><br/>
+
+                        <span t-if="doc.partner_id.vat">
+                            <span t-if="doc.partner_id.l10n_latam_identification_type_id" t-field="doc.partner_id.l10n_latam_identification_type_id.name"/>
+                            <span t-else="">RUC/DNI</span>: 
+                            <span t-field="doc.partner_id.vat"/>
+                        </span>
+                    </div>
+                </div>
+                
+                <div class="col-6 text-end align-self-center">
+                    <h2 class="naranja-text display-6 fw-bold">
+                        <span t-if="doc.state in ['draft','sent']">Presupuesto # </span>
+                        <span t-else="">Pedido # </span>
+                        <span t-field="doc.name"/>
+                    </h2>
+                </div>
+            </div>
+
+            <div class="row mb-4" id="informations">
+                <div class="col-12">
+                    <div class="caja-marron-beige shadow-sm">
+                        <div class="row text-center py-3"> 
+                            <div class="col-4" name="informations_date">
+                                <strong>Fecha:</strong><br/>
+                                <span t-field="doc.date_order" t-options="{&quot;widget&quot;: &quot;date&quot;}"/>
+                            </div>
+                            <div class="col-4" name="expiration_date">
+                                <strong>Vencimiento:</strong><br/>
+                                <span t-field="doc.validity_date"/>
+                            </div>
+                            <div class="col-4" name="user_id">
+                                <strong>Comercial:</strong><br/>
+                                <span t-field="doc.user_id"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <table class="tabla-opermaq">
+                <thead>
+                    <tr>
+                        <th class="text-start">DESCRIPCIÓN</th>
+                        <th class="text-center">CANTIDAD</th>
+                        <th class="text-end">PRECIO UNIT.</th>
+                        <th class="text-end">IMPUESTOS</th>
+                        <th class="text-end">IMPORTE</th>
+                    </tr>
+                </thead>
+                <tbody class="sale_tbody">
+                    <t t-foreach="doc.order_line" t-as="line">
+                        <tr t-att-class="'bg-200 fw-bold o_line_section' if line.display_type == 'line_section' else 'fst-italic o_line_note' if line.display_type == 'line_note' else ''">
+                            <t t-if="not line.display_type">
+                                <td name="td_name"><span t-field="line.name"/></td>
+                                <td name="td_quantity" class="text-center">
+                                    <span t-field="line.product_uom_qty"/>
+                                    <span t-field="line.product_uom"/>
+                                </td>
+                                <td name="td_priceunit" class="text-end">
+                                    <span t-field="line.price_unit"/>
+                                </td>
+                                <td name="td_taxes" class="text-end">
+                                    <span t-esc="', '.join(map(lambda x: (x.description or x.name), line.tax_id))"/>
+                                </td>
+                                <td name="td_subtotal" class="text-end fw-bold">
+                                    <span t-field="line.price_subtotal"/>
+                                </td>
+                            </t>
+                            <t t-elif="line.display_type == 'line_section'">
+                                <td name="td_section_line" colspan="5">
+                                    <span t-field="line.name"/>
+                                </td>
+                            </t>
+
+                            <t t-elif="line.display_type == 'line_note'">
+                                <td name="td_note_line" colspan="5">
+                                    <span t-field="line.name"/>
+                                </td>
+                            </t>
+                        </tr>
+                    </t>
+                </tbody>
+            </table>
+
+            <div class="clearfix" name="so_total_summary">
+                <div class="row mt-1">
+                    <div class="col-7"/> 
+                    
+                    <div class="col-5">
+                        <table class="tabla-totales">
+                            <tr>
+                                <td><strong>Importe base</strong></td>
+                                <td class="text-end"><span t-field="doc.amount_untaxed"/></td>
+                            </tr>
+                            <tr>
+                                <td><strong>IGV</strong></td>
+                                <td class="text-end"><span t-field="doc.amount_tax"/></td>
+                            </tr>
+                            <tr>
+                                <td>Total</td>
+                                <td class="text-end"><span t-field="doc.amount_total"/></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div name="signature" class="d-none">
+                 <span t-field="doc.signed_by"/>
+            </div>
+
+            <div class="mt-4 text-muted border-top pt-3" style="font-size: 10px;">
+                <p><span t-field="doc.note" name="order_note"/></p>
+                <p t-if="doc.fiscal_position_id and not is_html_empty(doc.fiscal_position_id.sudo().note)" id="fiscal_position_remark">
+                    <strong>Nota Fiscal:</strong> <span t-field="doc.fiscal_position_id.sudo().note"/>
+                </p>
+                <div class="row">
+                    <div class="col-12">
+                        <ul class="list-unstyled mb-0 text-dark" style="font-size: 15px;">
+                            <li>* Es necesaria la recepción de una OC para atender su pedido</li>
+                            <li>* Plazos de entrega rigen desde la recepción de su OC</li>
+                            <li>* Disponibilidad sujeta a previa venta</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="oe_structure"/>
+        </div>
+    </t>
+</t>
