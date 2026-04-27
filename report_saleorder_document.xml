@@ -178,6 +178,7 @@
                         <th class="text-center">CANTIDAD</th>
                         <th class="text-end">PRECIO UNIT.</th>
                         <th class="text-end">IMPUESTOS</th>
+                        <th class="text-end">DESC. (%)</th>
                         <th class="text-end">IMPORTE</th>
                     </tr>
                 </thead>
@@ -195,6 +196,9 @@
                                 </td>
                                 <td name="td_taxes" class="text-end">
                                     <span t-esc="', '.join(map(lambda x: (x.description or x.name), line.tax_id))"/>
+                                </td>
+                                <td name="td_discount" class="text-end">
+                                    <span t-field="line.discount"/> <span t-if="line.discount">%</span>
                                 </td>
                                 <td name="td_subtotal" class="text-end fw-bold">
                                     <span t-field="line.price_subtotal"/>
